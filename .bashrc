@@ -1,10 +1,17 @@
-# Ensure git-prompt.sh is downloaded
-[ -f ~/.git_prompt.sh ] || curl -sSL https://raw.githubusercontent.com/git/git/master/contrib/completion/git-prompt.sh -o ~/.git_prompt.sh
-
-source ~/.git_prompt.sh
-
 # If not running interactively, don't do anything
 [[ $- != *i* ]] && return
+
+# Ensure git-prompt.sh is downloaded
+if [ ! -f ~/.git_prompt.sh ]; then
+    curl -fsSL --connect-timeout 5 https://raw.githubusercontent.com/git/git/v2.52.0/contrib/completion/git-prompt.sh -o ~/.git_prompt.sh.tmp \
+        && mv ~/.git_prompt.sh.tmp ~/.git_prompt.sh
+fi
+
+if [ -f ~/.git_prompt.sh ]; then
+    source ~/.git_prompt.sh
+else
+    __git_ps1() { :; } # Keep the prompt working when the download failed
+fi
 
 export KEYTIMEOUT=1
 export EDITOR=vim
