@@ -7,8 +7,8 @@ source ~/.git_prompt.sh
 [[ $- != *i* ]] && return
 
 export KEYTIMEOUT=1
-export EDITOR=vim
-export GIT_EDITOR=vim
+export EDITOR=nvim
+export GIT_EDITOR=nvim
 
 export GIT_PS1_SHOWDIRTYSTATE=1
 export GIT_PS1_SHOWSTASHSTATE=1
