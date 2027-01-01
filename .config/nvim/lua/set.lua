@@ -23,7 +23,14 @@ vim.opt.wrap = false
 
 vim.opt.termguicolors = false
 
-vim.cmd('autocmd BufWritePre * :%s/\\s\\+$//e')
+-- Trim trailing whitespace, except in markdown where it marks a line break
+vim.api.nvim_create_autocmd("BufWritePre", {
+    callback = function()
+        if vim.bo.filetype ~= "markdown" then
+            vim.cmd([[%s/\s\+$//e]])
+        end
+    end,
+})
 
 function LspDiagnosticsCounts()
   local bufnr = vim.api.nvim_get_current_buf()
