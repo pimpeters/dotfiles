@@ -22,7 +22,10 @@ require("nvim-treesitter").install({
 -- Enable treesitter features via autocommand
 vim.api.nvim_create_autocmd("FileType", {
     callback = function()
-        pcall(vim.treesitter.start)
-        vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+        -- Keep the built-in indent for languages without a parser or indent queries
+        local lang = vim.treesitter.language.get_lang(vim.bo.filetype)
+        if pcall(vim.treesitter.start) and vim.treesitter.query.get(lang, "indents") then
+            vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+        end
     end,
 })
