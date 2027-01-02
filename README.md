@@ -1,27 +1,25 @@
 # dotfiles
 
-Config for bash, Neovim, tmux and Alacritty, linked into `$HOME` with [GNU Stow](https://www.gnu.org/software/stow/).
+Config for bash, Neovim, tmux and Alacritty, linked into `$HOME`.
 
 ## Install
 
 ```bash
-git clone https://github.com/pimpeters/dotfiles.git ~/dotfiles
-cd ~/dotfiles
+git clone https://github.com/pimpeters/dotfiles.git ~/git/dotfiles
 mkdir -p ~/.config
-stow --target="$HOME" .
+ln -s ~/git/dotfiles/.bashrc ~/.bashrc
+ln -s ~/git/dotfiles/.config/{alacritty,nvim,tmux} ~/.config/
 ```
 
-Create `~/.config` first, as shown. Otherwise Stow links the whole directory to this repo, and every app writes its config here.
+`ln` reports `File exists` and skips the link if something is already there, for example the default `~/.bashrc`. Move it out of the way and run that line again.
 
-Stow stops if a file already exists, for example the default `~/.bashrc`. Move it out of the way and run `stow` again.
-
-To remove the links, run `stow --target="$HOME" --delete .` from the repo.
+To remove a link, use `rm` without a trailing slash, for example `rm ~/.config/nvim`. The files in the repo stay.
 
 ## Dependencies
 
 | For | Needs |
 |---|---|
-| Setup | `git`, `stow`, `curl` |
+| Setup | `git`, `curl` |
 | Terminal | Alacritty, tmux, `xclip` (X11 clipboard), Lilex Nerd Font |
 | Neovim | Neovim 0.12+ |
 | Treesitter parsers | `tree-sitter` CLI 0.26.1+ (not from npm), `tar`, a C compiler |
