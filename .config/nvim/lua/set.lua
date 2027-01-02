@@ -1,6 +1,6 @@
 vim.g.mapleader = ','
 
-vim.opt.guicursor = "" -- Enable syntax highlighting
+vim.opt.guicursor = "" -- Use a block cursor in every mode
 
 vim.opt.mouse = ''
 
