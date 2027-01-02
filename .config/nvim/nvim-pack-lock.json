@@ -76,7 +76,7 @@
       "src": "https://github.com/tpope/vim-fugitive"
     },
     "vim-persephone": {
-      "rev": "40dc4d6c41679b8d32f951c8f9af48e90cef1ce0",
+      "rev": "0c9407959472d8bf8e1e029da524f7c11fa6bf7b",
       "src": "https://github.com/pimpeters/vim-persephone"
     }
   }
