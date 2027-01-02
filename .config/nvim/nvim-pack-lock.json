@@ -21,11 +21,6 @@
       "src": "https://github.com/ThePrimeagen/harpoon",
       "version": "'harpoon2'"
     },
-    "lsp-zero.nvim": {
-      "rev": "d388e2b71834c826e61a3eba48caec53d7602510",
-      "src": "https://github.com/VonHeikemen/lsp-zero.nvim",
-      "version": "'v4.x'"
-    },
     "lsp_signature.nvim": {
       "rev": "b7ace9ddb1640ce266012a45a672dfdaedfa5ec6",
       "src": "https://github.com/ray-x/lsp_signature.nvim"

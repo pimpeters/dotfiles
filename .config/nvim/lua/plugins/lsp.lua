@@ -5,6 +5,7 @@ require("mason-tool-installer").setup({
     ensure_installed = {
         "phpstan",
         "shfmt",
+        "sql-formatter",
         "stylua",
     },
     auto_update = false,
@@ -19,9 +20,32 @@ require("lsp_signature").setup({
 })
 
 -- Autocompletion
-local lsp_zero = require("lsp-zero")
 local cmp = require("cmp")
-local cmp_action = lsp_zero.cmp_action()
+local luasnip = require("luasnip")
+
+-- Tab: next menu item, expand/jump snippet, or open the menu after a word
+local supertab = cmp.mapping(function(fallback)
+    local col = vim.fn.col(".") - 1
+    if cmp.visible() then
+        cmp.select_next_item()
+    elseif luasnip.expand_or_locally_jumpable() then
+        luasnip.expand_or_jump()
+    elseif col == 0 or vim.fn.getline("."):sub(col, col):match("%s") then
+        fallback()
+    else
+        cmp.complete()
+    end
+end, { "i", "s" })
+
+local shift_supertab = cmp.mapping(function(fallback)
+    if cmp.visible() then
+        cmp.select_prev_item()
+    elseif luasnip.locally_jumpable(-1) then
+        luasnip.jump(-1)
+    else
+        fallback()
+    end
+end, { "i", "s" })
 
 cmp.setup({
     sources = {
@@ -33,34 +57,46 @@ cmp.setup({
         ["<C-u>"] = cmp.mapping.scroll_docs(-4),
         ["<C-d>"] = cmp.mapping.scroll_docs(4),
         ["<CR>"] = cmp.mapping.confirm({ select = true }),
-        ["<Tab>"] = cmp_action.luasnip_supertab(),
-        ["<S-Tab>"] = cmp_action.luasnip_shift_supertab(),
+        ["<Tab>"] = supertab,
+        ["<S-Tab>"] = shift_supertab,
     }),
     snippet = {
         expand = function(args)
-            require("luasnip").lsp_expand(args.body)
+            luasnip.lsp_expand(args.body)
         end,
     },
 })
 
 -- LSP Configuration
-local lsp_attach = function(_, bufnr)
-    lsp_zero.default_keymaps({ buffer = bufnr })
-end
+vim.opt.signcolumn = "yes"
 
-lsp_zero.extend_lspconfig({
-    sign_text = true,
-    lsp_attach = lsp_attach,
+vim.lsp.config("*", {
     capabilities = require("cmp_nvim_lsp").default_capabilities(),
 })
 
+-- K and the gr* mappings (grr, grn, gra, ...) are Neovim defaults
 vim.api.nvim_create_autocmd("LspAttach", {
     group = vim.api.nvim_create_augroup("UserLspAttach", { clear = true }),
     callback = function(event)
-        lsp_attach(nil, event.buf)
+        local function map(mode, lhs, rhs, desc)
+            vim.keymap.set(mode, lhs, rhs, { buffer = event.buf, desc = desc, nowait = true })
+        end
+        local function format()
+            vim.lsp.buf.format({ async = true })
+        end
+
+        map("n", "gd", vim.lsp.buf.definition, "Go to definition")
+        map("n", "gD", vim.lsp.buf.declaration, "Go to declaration")
+        map("n", "gi", vim.lsp.buf.implementation, "Go to implementation")
+        map("n", "go", vim.lsp.buf.type_definition, "Go to type definition")
+        map("n", "gs", vim.lsp.buf.signature_help, "Show function signature")
+        map("n", "<F2>", vim.lsp.buf.rename, "Rename symbol")
+        map({ "n", "x" }, "<F3>", format, "Format file or selection")
+        map("n", "<F4>", vim.lsp.buf.code_action, "Execute code action")
     end,
 })
 
+-- Installed servers are enabled automatically
 require("mason-lspconfig").setup({
     ensure_installed = {
         "gopls",
@@ -69,15 +105,6 @@ require("mason-lspconfig").setup({
         "vimls",
         "vue_ls",
         "ts_ls",
-    },
-    automatic_installation = true,
-    handlers = {
-        function(server_name)
-            if server_name == "ts_ls" or server_name == "vue_ls" then
-                return
-            end
-            require("lspconfig")[server_name].setup({})
-        end,
     },
 })
 
