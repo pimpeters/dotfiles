@@ -23,10 +23,10 @@ vim.opt.wrap = false
 
 vim.opt.termguicolors = false
 
--- Trim trailing whitespace, except in markdown where it marks a line break
+-- Trim trailing whitespace, except in markdown (line breaks) and diffs (git rejects an edited hunk)
 vim.api.nvim_create_autocmd("BufWritePre", {
     callback = function()
-        if vim.bo.filetype ~= "markdown" then
+        if not vim.tbl_contains({ "markdown", "diff" }, vim.bo.filetype) then
             vim.cmd([[%s/\s\+$//e]])
         end
     end,
